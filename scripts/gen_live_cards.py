@@ -14,7 +14,7 @@ import json
 import os
 import sys
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 USER = "laojiahuo2003"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -211,10 +211,10 @@ def fetch_report():
         if lang:
             langs[lang] = langs.get(lang, 0) + 1
 
-    # 展示时间用 feed 更新时间（即最新一期的生成时刻）
+    # 展示时间用 feed 更新时间（UTC，即最新一期的生成时刻），转成北京时间展示
     try:
-        dt = datetime.strptime(feed.get("updated", ""), "%Y-%m-%dT%H:%M:%SZ")
-        date_str = dt.strftime("%Y-%m-%d %H:%M")
+        dt = datetime.strptime(feed.get("updated", ""), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        date_str = dt.astimezone(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
     except ValueError:
         date_str = rep.get("date", "")
 
